@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -171,19 +171,20 @@ p{margin-bottom:1em;color:var(--ink2)}
           <option value="0">なし</option>
         </select><span class="unit"></span>
       </div>
-      <div class="irow"><label>任意加入月数<br><small style="opacity:.6">学生期間の未加入等の月数<br>上限60ヶ月（5年）</small></label><input type="number" id="i-nmonths" value="48" min="0" max="60"><span class="unit">ヶ月</span></div>
-      <div class="irow"><label>国民年金 任意加入月額<br><small style="opacity:.6">令和8年度：17,920円</small></label><input type="number" id="i-nen" value="17920"><span class="unit">円/月</span></div>
+      <div class="irow"><label>任意加入月数<br><small style="opacity:.6">学生期間の未加入等の月数<br>上限60ヶ月（5年）</small></label><input type="number" id="i-nmonths" value="53" min="0" max="60"><span class="unit">ヶ月</span></div>
     </div>
     <div class="ibox">
       <div class="ibox-title">公的年金</div>
       <div class="irow"><label>本人年金（65歳時点）</label><input type="number" id="i-pub" value="235"><span class="unit">万円/年</span></div>
-      <div class="irow"><label>任意加入後の年金<br><small style="opacity:.6">自動計算：本人年金＋満額×任意加入月数÷480</small></label><input type="number" id="i-pub2" value="210" readonly><span class="unit">万円/年</span></div>
+      <div class="irow"><label>任意加入後の年金<br><small style="opacity:.6">自動計算：本人年金＋満額×任意加入月数÷480＋付加年金（200円×月数）</small></label><input type="number" id="i-pub2" value="210" readonly><span class="unit">万円/年</span></div>
       <div class="irow"><label>老齢基礎年金 満額<br><small style="opacity:.6">令和8年度：847,296円（年度ごとに更新）</small></label><input type="number" id="i-kiso" value="847296"><span class="unit">円/年</span></div>
       <div class="irow"><label>任意加入後の年金を手入力する<br><small style="opacity:.6">ねんきん定期便の試算値を使う場合にチェック</small></label><input type="checkbox" id="i-pub2-manual" style="width:auto"><span class="unit"></span></div>
       <div class="irow"><label>失業給付（非課税）</label><input type="number" id="i-unemp" value="100"><span class="unit">万円</span></div>
-      <div class="irow"><label>DC・一時金の運用利回り<br><small style="opacity:.6">運用益は最終年に一時所得として精算／一時金は再投資（0なら運用なし）</small></label><input type="number" id="i-dcr" value="2" step="0.5"><span class="unit">%/年</span></div>
+      <div class="irow"><label>DC・一時金の運用利回り<br><small style="opacity:.6">受取後の一時金・年金も同じ利回りで再投資（課税口座）。運用益は最終年に一時所得として精算（0なら運用なし）</small></label><input type="number" id="i-dcr" value="2" step="0.5"><span class="unit">%/年</span></div>
+      <div class="irow"><label>受取までのDC残高の運用利回り<br><small style="opacity:.6">DC受取を待つ間（60歳→受取年齢）も残高が運用で増えるとして計算（0なら増えない）</small></label><input type="number" id="i-dcwait" value="2" step="0.5"><span class="unit">%/年</span></div>
+      <div class="irow"><label>退職金と同じ年（2026年中）のDC受取を含める<br><small style="opacity:.6">DC管理会社の事務処理上、定年月に請求しても支払いは翌年1〜2月＝同年受取は不可の場合は「含めない」</small></label><select id="i-same"><option value="0" selected>含めない（61歳以降のみ）</option><option value="1">含める（60歳同年受取）</option></select><span class="unit"></span></div>
       <div class="irow"><label>一時金の割合の候補<br><small style="opacity:.6">DC管理会社が選べる割合（%・カンマ区切り）。空欄＝自由に探索</small></label><input type="text" id="i-lumpsteps" value="20,40"><span class="unit">%</span></div>
-      <div class="irow"><label>表示するDC受取年齢<br><small style="opacity:.6">受取時期が決まっている場合に絞り込み</small></label><select id="i-dcfilter"><option value="all">すべて</option><option value="60">60歳</option><option value="61" selected>61歳</option><option value="62">62歳</option><option value="63">63歳</option><option value="64">64歳</option><option value="65">65歳</option></select><span class="unit"></span></div>
+      <div class="irow"><label>表示するDC受取年齢<br><small style="opacity:.6">受取時期が決まっている場合に絞り込み。年齢はその年の年末時点（2026年末に60歳）</small></label><select id="i-dcfilter"><option value="all">すべて</option><option value="60">60歳（2026年・退職金と同年）</option><option value="61" selected>61歳（2027年）</option><option value="62">62歳（2028年）</option><option value="63">63歳（2029年）</option><option value="64">64歳（2030年）</option><option value="65">65歳（2031年）</option></select><span class="unit"></span></div>
       <div class="irow"><label>想定死亡年齢</label><input type="number" id="i-end" value="90"><span class="unit">歳</span></div>
     </div>
     <div class="ibox">
@@ -204,7 +205,10 @@ p{margin-bottom:1em;color:var(--ink2)}
       </div>
       <div class="irow"><label>退職者健保 月額（65歳未満）<br><small style="opacity:.6">受給開始〜64歳</small></label><input type="number" id="i-h3y" value="36500"><span class="unit">円/月</span></div>
       <div class="irow"><label>退職者健保 月額（65〜74歳）</label><input type="number" id="i-h3" value="30500"><span class="unit">円/月</span></div>
-      <div class="irow"><label>国民年金任意加入月額<br><small style="opacity:.6">令和8年度：17,920円</small></label><input type="number" id="i-nenkm" value="17920"><span class="unit">円/月</span></div>
+      <div class="irow"><label>国民年金 任意加入保険料（令和8年度）<br><small style="opacity:.6">2026年12月〜2027年3月分（月額17,920円）</small></label><input type="number" id="i-nenkm" value="17920"><span class="unit">円/月</span></div>
+      <div class="irow"><label>国民年金 任意加入保険料（令和9年度）<br><small style="opacity:.6">2027年4月〜2028年3月分（月額18,290円）</small></label><input type="number" id="i-nen9" value="18290"><span class="unit">円/月</span></div>
+      <div class="irow"><label>国民年金 任意加入保険料（令和10年度以降・想定）<br><small style="opacity:.6">2028年4月以降は未決定。値上がりを見込む場合は上書き</small></label><input type="number" id="i-nen10" value="18290"><span class="unit">円/月</span></div>
+      <div class="irow"><label>付加保険料<br><small style="opacity:.6">月額400円。納付月数×200円が付加年金（年額）として増える。0なら付加なし</small></label><input type="number" id="i-fuka" value="400"><span class="unit">円/月</span></div>
       <div class="irow"><label>iDeCo掛金<br><small style="opacity:.6">DC受取開始まで拠出（DC残高に加算）</small></label><input type="number" id="i-ideco" value="5000"><span class="unit">円/月</span></div>
     </div>
     <div class="ibox">
@@ -316,6 +320,20 @@ function salInc(sal){
   return Math.max(0,sal-c);
 }
 
+// 国民年金の任意加入保険料（付加保険料込み）：2026年12月から連続するK か月のうち、暦年yearに属する月の合計（万円）
+function ninchiRate(fy){return fy<=2026?gi('i-nenkm'):(fy===2027?gi('i-nen9'):gi('i-nen10'));}
+function ninchiPremium(year,K){
+  const fuka=gi('i-fuka');let sum=0;
+  for(let k=0;k<K;k++){
+    const t=11+k;                       // 2026年1月=0 → 2026年12月=11
+    const y=2026+Math.floor(t/12),m=t%12+1;
+    if(y!==year)continue;
+    const fy=m>=4?y:y-1;                // 年度（4月〜翌3月）
+    sum+=ninchiRate(fy)+fuka;
+  }
+  return sum/10000;
+}
+
 // 国保料（65歳未満・世帯合計）
 function nagareyamaKokuho(honAnn,honAge,spSal,spAge,honSal){
   let honInc=0;
@@ -378,7 +396,11 @@ function calcSoc(age,dcAge,penInc,dcAnn,useNinchi,P){
   }
   const wSalNow=(P.work===2&&age<P.wend)?P.wsal:0;
   const hStart=(P.work===1)?P.wend:60; // 任意継続は退職（勤務終了）から2年間
-  if(age<hStart+2&&age<(P.tokuStart||65)){
+  if(P.work!==1&&age===60){
+    h=H1/12; // 2026年は退職月(12月)の1か月のみ任意継続。1〜11月は在職中の社保（給与天引き）
+  } else if(P.work!==1&&age===62&&age<(P.tokuStart||65)){
+    h=H1*11/12+nagareyamaKokuho(dcAnn||0,age,spSalNow,spAge,wSalNow)/12; // 2028年は1〜11月が任意継続（11月末で2年満了）、12月は国保
+  } else if(age<hStart+2&&age<(P.tokuStart||65)){
     h=H1;
   } else if(age<(P.tokuStart||65)){
     h=nagareyamaKokuho(dcAnn||0,age,spSalNow,spAge,wSalNow);
@@ -393,19 +415,9 @@ function calcSoc(age,dcAge,penInc,dcAnn,useNinchi,P){
     h=koukiPrem1(penInc)*2;
   }
   if(useNinchi){
-    // 任意加入は合計nenMonthsヶ月（デフォルト54ヶ月）
-    // 60〜63歳：12ヶ月/年、64歳：残り月数
+    // 任意加入は2026年12月から連続するnmonthsヶ月。年度別の保険料＋付加保険料を月別に積み上げ
     const ninchiMonths=Math.min(gi('i-nmonths')||0,(P.tokuStart||65)<65?Math.round(((P.tokuStart||65)-60)*12):1e9);
-    const fullYears=Math.floor(ninchiMonths/12);   // 完全年数（4年）
-    const remainMonths=ninchiMonths%12;             // 残り月数（6ヶ月）
-    const agesSince60=age-60;
-    if(agesSince60<fullYears){
-      n=nenM; // 12ヶ月分
-    } else if(agesSince60===fullYears&&remainMonths>0){
-      n=P.nenM*remainMonths/10000; // 残り月数分
-    } else {
-      n=0; // 期間終了
-    }
+    n=ninchiPremium(2026+age-60,ninchiMonths);
   }
 
   // 介護保険料（65歳以上・本人のみ）
@@ -451,7 +463,7 @@ function lumpSteps(){const el=document.getElementById('i-lumpsteps');const v=el?
 function lumpList(total){const st=lumpSteps();if(st)return st.map(p=>Math.round(total*p/100));const a=[];for(let l=0;l<=total;l+=100)a.push(l);return a;}
 // DC・一時金の運用益（利回り i-dcr）
 // 年金は毎月均等(残高÷年数)、運用で増えた分は最終年の支払いに上乗せ（三井住友信託への確認内容）
-const GAIN_TAX=0.20315;
+const GAIN_TAX=0.20315; // 受取後に再投資した運用益の税率（課税口座。NISA枠は使い切り前提）
 function dcRate(){const v=parseFloat(document.getElementById('i-dcr').value);return isFinite(v)?v/100:0;}
 function annPmt(R,n){return R/n;}
 function finalExtra(R,n){ // n年均等取崩し(年初払い)後に残る運用益
@@ -484,7 +496,9 @@ function simulate(dcAge,penYrs,pubStart,pub,useNinchi,P0){
   const nmAll=gi('i-nmonths')||0;
   const iDecoYrs=useNinchi?Math.min(dcAge-60,nmAll/12):0; // 掛金拠出は任意加入期間まで
   const iDecoContrib=iDecoMonthly*12*iDecoYrs/10000;
-  const dcTotal=useNinchi?P.dc+iDecoContrib:P.dc;
+  const wr=(parseFloat(document.getElementById('i-dcwait').value)||0)/100;
+  const dcBase=dcAge===60?P.dc:P.dc*Math.pow(1+wr,dcAge-60); // 受取までDC内で運用継続した残高
+  const dcTotal=useNinchi?dcBase+iDecoContrib:dcBase;
 
   let dcCtrl,retTax,lump,lumpTax;
   if(sameYear){
@@ -495,7 +509,7 @@ function simulate(dcAge,penYrs,pubStart,pub,useNinchi,P0){
       const merged=P.ret+l;
       const taxable=Math.max(0,(merged-ctrl36)/2);
       const lt=itax(taxable)*1.021+taxable*0.1;
-      const ann=annPmt(P.dc-l,penYrs),fin=finalExtra(P.dc-l,penYrs);
+      const ann=annPmt(dcTotal-l,penYrs),fin=finalExtra(dcTotal-l,penYrs);
       let tot=lt;
       for(let age=60;age<=P.endAge;age++){
         const dca=dcPay(age,60,penYrs,ann,fin);
@@ -503,7 +517,7 @@ function simulate(dcAge,penYrs,pubStart,pub,useNinchi,P0){
         const r=annualTax(age,dca,60,pi,P,false,dcOne(age,60,penYrs,fin));
         tot+=r.tax+r.soc.t;
       }
-      {const g=dcGain(P.dc-l,l,penYrs,60,P.endAge);tot-=g.extra+g.inDC;}
+      {const g=dcGain(dcTotal-l,l,penYrs,60,P.endAge);tot-=g.extra+g.inDC;}
       if(tot<bestTotal){bestTotal=tot;lump=l;lumpTax=itax(Math.max(0,(P.ret+l-ctrl36)/2))*1.021+Math.max(0,(P.ret+l-ctrl36)/2)*0.1;}
     }
     retTax=0;
@@ -514,16 +528,16 @@ function simulate(dcAge,penYrs,pubStart,pub,useNinchi,P0){
     const nmonths=Math.min(gi('i-nmonths')||0,pubStart<65?(pubStart-60)*12:1e9);
     const addYrs=(useNinchi&&gi('i-ideco')>0)?Math.min(dcAge-60,nmonths/12):0; // 勤続年数への上乗せは、iDeCo掛金を拠出する場合のみ
     const dcYrs=P.yrs+addYrs;
-    const dcCtrlFull=retCtrl(dcYrs);
-    const mCtrl=retCtrl(mimashi(P.ret));
-    dcCtrl=Math.max(0,dcCtrlFull-mCtrl);
+    // DC管理会社確認済み：退職金の際に使わなかった控除の残りをDC一時金の控除にする
+    // （退職所得控除(勤続+iDeCo加算年数) － 退職金で使った控除額(退職金額、上限は退職金の控除)）
+    dcCtrl=Math.max(0,retCtrl(dcYrs)-Math.min(P.ret,ctrl36));
     const retTaxable=Math.max(0,(P.ret-ctrl36)/2);
     retTax=itax(retTaxable)*1.021+retTaxable*0.1;
     let bestTotal=Infinity;
     for(const l of lumpList(dcTotal)){
       const taxable=Math.max(0,(l-dcCtrl)/2);
       const lt=itax(taxable)*1.021+taxable*0.1;
-      const ann=annPmt(P.dc-l,penYrs),fin=finalExtra(P.dc-l,penYrs);
+      const ann=annPmt(dcTotal-l,penYrs),fin=finalExtra(dcTotal-l,penYrs);
       let tot=retTax+lt;
       for(let age=60;age<=P.endAge;age++){
         const dca=dcPay(age,dcAge,penYrs,ann,fin);
@@ -531,7 +545,7 @@ function simulate(dcAge,penYrs,pubStart,pub,useNinchi,P0){
         const r=annualTax(age,dca,dcAge,pi,P,useNinchi,dcOne(age,dcAge,penYrs,fin));
         tot+=r.tax+r.soc.t;
       }
-      {const g=dcGain(P.dc-l,l,penYrs,dcAge,P.endAge);tot-=g.extra+g.inDC;}
+      {const g=dcGain(dcTotal-l,l,penYrs,dcAge,P.endAge);tot-=g.extra+g.inDC;}
       if(tot<bestTotal){bestTotal=tot;lump=l;lumpTax=itax(Math.max(0,(l-dcCtrl)/2))*1.021+Math.max(0,(l-dcCtrl)/2)*0.1;}
     }
   }
@@ -609,7 +623,7 @@ function startCalc(){
   const ninchiMonthsIn=Math.min(60,gi('i-nmonths')||0);
   const ninchiMinAge=Math.min(65,60+Math.ceil(ninchiMonthsIn/12));
   const scenarios=[];
-  for(let dcAge=60;dcAge<=65;dcAge++){
+  for(let dcAge=(gs('i-same')==='1'?60:61);dcAge<=65;dcAge++){
     for(let penYrs=pyMin;penYrs<=pyMax;penYrs++){
       // DC年金終了年齢が想定死亡年齢を超えない
       if(dcAge+penYrs>P.endAge)continue;
@@ -661,7 +675,7 @@ function startCalc(){
 function dcInstr(r){
   const pct=r.dcTotal>0?r.lump/r.dcTotal*100:0;
   const rest=r.dcTotal-r.lump;
-  const yr=r.dcAge+'歳';
+  const yr=r.dcAge+'歳（'+(2026+r.dcAge-60)+'年）';
   let t=`一時金 <b>${fmt(r.lump)}万円</b>（DC残高の${ff(pct)}%）`;
   if(rest>0.5){
     t+=` ＋ 年金 <b>${fmt(rest)}万円分</b>を${r.penYrs}年で受取（年${fmt(r.ann)}万円＝月${ff(r.ann/12)}万円）`;
@@ -674,6 +688,7 @@ function renderResults(top,total,P){
   const medals=['🥇','🥈','🥉'];
   let html=`<div class="inote">✓ ${total}パターン計算完了。手残りの多い順に表示しています。各カードをクリックすると詳細を展開します。</div>`;
   html+=`<div class="result-hdr">手残りランキング（上位${top.length}件）</div>`;
+  if(!top.length)html+='<div class="inote">該当するパターンがありません。「同じ年（2026年中）のDC受取を含める」が「含めない」の場合、60歳受取は計算対象外です。</div>';
 
   top.forEach((r,i)=>{
     const rankClass=i===0?'rank1':i===1?'rank2':'';
@@ -683,7 +698,7 @@ function renderResults(top,total,P){
     const ninchiMonths=gi('i-nmonths')||0;
     const ninchiLabel=r.useNinchi?(r.dcAge===60?`任意加入${ninchiMonths}ヶ月のみ`:(gi('i-ideco')>0?`任意加入${ninchiMonths}ヶ月+iDeCo`:`任意加入${ninchiMonths}ヶ月（iDeCoなし）`)):'任意加入なし';
     const dcCtrlLabel=r.sameYear?`${fmt(r.dcCtrl)}万（合算）`:`${fmt(r.dcCtrl)}万（分離）`;
-    const title=`DC${r.dcAge}歳受取・${r.penYrs}年年金 ／ 公的年金${pubLabel} ／ ${ninchiLabel}`;
+    const title=`DC${r.dcAge}歳（${2026+r.dcAge-60}年）受取・${r.penYrs}年年金 ／ 公的年金${pubLabel} ／ ${ninchiLabel}`;
 
     // 年齢別テーブル（主要年齢のみ）
     const keyAges=[60,61,62,63,64,65,70,74,75,80,85,90].filter(a=>a<=P.endAge);
@@ -767,21 +782,13 @@ function updatePub2(){
   const base=parseFloat(document.getElementById('i-pub').value)||0;
   const months=Math.min(60,Math.max(0,parseFloat(document.getElementById('i-nmonths').value)||0));
   const fullMan=(parseFloat(document.getElementById('i-kiso').value)||0)/10000;
-  el.value=Math.round((base+fullMan*months/480)*100)/100;
+  const fuka=(parseFloat(document.getElementById('i-fuka').value)||0)>0?0.02*months:0; // 付加年金：200円×納付月数
+  el.value=Math.round((base+fullMan*months/480+fuka)*100)/100;
 }
-['i-pub','i-nmonths','i-kiso'].forEach(id=>document.getElementById(id).addEventListener('input',updatePub2));
+['i-pub','i-nmonths','i-kiso','i-fuka'].forEach(id=>document.getElementById(id).addEventListener('input',updatePub2));
 document.getElementById('i-pub2-manual').addEventListener('change',updatePub2);
 updatePub2();
 
-// ===== 国民年金 任意加入月額：2箇所の入力欄を同期 =====
-// 計算には i-nenkm のみ使用。表示上の二重入力による食い違いを防ぐため、
-// どちらかを編集するともう一方にも反映する。
-(function syncNenkin(){
-  const a=document.getElementById('i-nen');
-  const b=document.getElementById('i-nenkm');
-  a.addEventListener('input',()=>{b.value=a.value;});
-  b.addEventListener('input',()=>{a.value=b.value;});
-})();
 </script>
 </body>
 </html>
