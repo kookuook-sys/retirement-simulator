@@ -216,7 +216,7 @@ footer{margin-top:26px;font-size:11px;color:var(--sub);line-height:1.9;border-to
       <div class="field"><label>夫の月額積立</label><input type="number" id="h_nisa" value="0"><span class="unit">万円/月</span></div>
       <div class="field"><label>妻の月額積立</label><input type="number" id="w_nisa" value="0"><span class="unit">万円/月</span></div>
     </div>
-    <p class="desc" style="margin:6px 0 0">iDeCoと違い、いつでも引き出せる前提で流動性資産に含めて計算します。つみたて投資枠の上限は月10万円(年120万円)、成長投資枠と合わせた生涯非課税枠は1,800万円が目安です。</p>
+    <p class="desc" style="margin:6px 0 0">積立は、夫・妻それぞれ65歳(公的年金の受給開始)まで続けるものとして計算します。iDeCoと違い、いつでも引き出せる前提で流動性資産に含めて計算します。つみたて投資枠の上限は月10万円(年120万円)、成長投資枠と合わせた生涯非課税枠は1,800万円が目安です。</p>
   </fieldset>
 </div>
 
@@ -508,7 +508,7 @@ function simulate(inp, fullRetire, endAge=90){
     const idecoContrib = (hAge<60? h.ideco*12: 0) + (wAge<60? w.ideco*12: 0);
     if(hAge<60) dcH += h.ideco*12;
     if(wAge<60) dcW += w.ideco*12;
-    const nisaContrib = (h.nisa+w.nisa)*12;
+    const nisaContrib = (hAge<65? h.nisa*12: 0) + (wAge<65? w.nisa*12: 0); // 積立は各自65歳(公的年金の受給開始)まで
     nisa += nisaContrib;
 
     let extra=0;
