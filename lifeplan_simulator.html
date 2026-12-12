@@ -126,6 +126,7 @@ footer{margin-top:26px;font-size:11px;color:var(--sub);line-height:1.9;border-to
   </fieldset>
 
   <fieldset><legend>子供の人数と進路想定</legend>
+    <label style="display:flex;gap:8px;align-items:center;margin:4px 0 8px;font-weight:600"><input type="checkbox" id="use_cb" checked><span>児童手当を収入に含める(0〜18歳。第1・2子は3歳未満月1.5万円、以降月1万円。第3子以降は月3万円)</span></label>
     <div class="row">
       <div class="field"><label>子供の人数</label>
         <select id="q_nkids"><option>0</option><option>1</option><option>2</option><option selected>3</option></select>
@@ -202,6 +203,12 @@ footer{margin-top:26px;font-size:11px;color:var(--sub);line-height:1.9;border-to
     <div class="row">
       <div class="field"><label>赤字のときの借入利率(年率%)</label><input type="number" id="borrow_rate" value="3" step="0.5" min="0"></div>
     </div>
+    <div class="row">
+      <div class="field"><label>積極運用枠の金額(万円)</label><input type="number" id="seed_amt" value="0" min="0" step="100"></div>
+      <div class="field"><label>運用枠に移す夫の年齢</label><input type="number" id="seed_age" value="32"></div>
+      <div class="field"><label>運用枠の利回り(年率%・60歳まで)</label><input type="number" id="seed_rate" value="5" step="0.5"></div>
+    </div>
+    <p class="desc" style="margin:6px 0 0">結婚してから子どもの教育費がかかる前までに貯めた「まとまったお金」を、別枠で高めの利回りで運用する想定です。金額を0にすると使いません。指定した年齢で、現金から運用枠へ移します(現金が足りなければ、ある分だけ)。ふだんは取り崩さず、家計が赤字になって現金がマイナスになったときだけ、運用枠から不足分を充てます。60歳以降は、上の「運用利回り」で運用します。</p>
     <p class="desc" style="margin:6px 0 0">その年に余った現金と、iDeCo・積立NISAの残高すべてに、ここで指定した利回りを適用します。収支が赤字になって現金残高がマイナスになった間は、不足分を借入とみなし、「赤字のときの借入利率」で利息を加えます(0%にすると、利息なしの借入として計算します)。</p>
   </fieldset>
   <fieldset><legend>iDeCo(個人型確定拠出年金)</legend>
@@ -265,7 +272,9 @@ footer{margin-top:26px;font-size:11px;color:var(--sub);line-height:1.9;border-to
     <div class="field"><label>購入時の夫の年齢</label><input type="number" id="loan_age" value="32"></div>
     <div class="field"><label>購入価格</label><input type="number" id="loan_price" value="4000"></div>
     <div class="field"><label>頭金</label><input type="number" id="loan_down" value="0"></div>
+    <div class="field"><label>頭金のうち、親の援助・財形など金融資産とは別に用意した額</label><input type="number" id="loan_gift" value="0"></div>
     <div class="field"><label>借入期間(年)</label><input type="number" id="loan_years" value="35"></div>
+    <div class="field"><label>購入前の家賃(年額・万円)</label><input type="number" id="loan_rent" value="0"></div>
     <div class="field"><label>金利(固定・年率%)</label><input type="number" id="loan_rate" value="3.8" step="0.1"></div>
   </div>
   <p class="desc">借入額 = 購入価格 − 頭金 で自動計算します。頭金は購入年に金融資産から一括で差し引かれます。</p>
@@ -468,24 +477,27 @@ function readInputs(){
   const spot = {car:g('sp_car'),carCyc:g('sp_car_cyc'), shaken:g('sp_shaken'),shakenCyc:g('sp_shaken_cyc'),
                 appl:g('sp_appl'),applCyc:g('sp_appl_cyc'), travel:g('sp_travel'),
                 maint:g('sp_maint'), mgmt:g('sp_mgmt'), tax:g('sp_tax'), houseType};
-  const loan = {age:g('loan_age'), price:g('loan_price'), down:g('loan_down'), years:g('loan_years')||35, rate:g('loan_rate')/100};
+  const loan = {age:g('loan_age'), price:g('loan_price'), down:g('loan_down'), gift:g('loan_gift'), rent:g('loan_rent'), years:g('loan_years')||35, rate:g('loan_rate')/100};
+  const seed = {amount:g('seed_amt'), age:g('seed_age')||999, rate:g('seed_rate')/100};
   const kids = Array.from(document.querySelectorAll('#kids_container .row')).map(r=>({
     age0: parseFloat(r.querySelector('.kid_age').value)||0,
     total: parseFloat(r.querySelector('.kid_total').value)||0
   }));
-  return {h,w,invest,living,spot,loan,kids};
+  return {h,w,invest,living,spot,loan,kids,seed,cb:document.getElementById('use_cb').checked};
 }
 
 function simulate(inp, fullRetire, endAge=90){
   const {h,w,invest,living,spot,loan,kids} = inp;
+  const S = inp.seed || {amount:0,age:999,rate:0};
   const hIncF = incomeF(h.age,h.income,h.ms,h.bands);
   const wIncF = incomeF(w.age,w.income,w.ms,w.bands);
   const loanPrincipal = Math.max(loan.price - loan.down, 0);
   const {ann,end} = amortize(loanPrincipal, loan.rate, loan.years);
   const eduSched = kids.map(k=>({age0:k.age0, curve:eduCurve(k.total)}));
 
-  let cash = h.assets + w.assets - Math.min(loan.down, h.assets+w.assets);
-  let downShortfall = Math.max(loan.down - (h.assets+w.assets), 0);
+  let cash = h.assets + w.assets;   // 頭金は、購入する年に現金から支払う
+  let downShortfall = 0;
+  let seed = 0;   // 積極運用枠(60歳まで指定利回りで運用。現金がマイナスになったときだけ取り崩す)
   let nisa = 0;   // いつでも引き出せるが、指定利回りで運用される積立NISA枠
   let dcH=0, dcW=0; // 60歳まで引き出せない枠(企業型DC+iDeCo合算)
   const rows=[];
@@ -494,12 +506,17 @@ function simulate(inp, fullRetire, endAge=90){
     const investing = hAge>=invest.start;
     if(investing){ if(cash>0) cash += cash*invest.rate; else if(cash<0) cash += cash*invest.borrow; } // 現金残高がマイナスの間は、不足分に借入利息を加える
     if(nisa>0 && investing) nisa += nisa*invest.rate;
+    if(seed>0) seed += seed*(hAge<60? S.rate: invest.rate);
+    if(hAge===S.age && S.amount>0){ const mv=Math.min(Math.max(cash,0), S.amount); cash-=mv; seed+=mv; }
     if(dcH>0 && investing) dcH += dcH*invest.rate;
     if(dcW>0 && investing) dcW += dcW*invest.rate;
 
     const hInc = (fullRetire && hAge>=60) ? 0 : hIncF(hAge);
     const wInc = (fullRetire && wAge>=60) ? 0 : wIncF(wAge);
     let income = hInc+wInc;
+    if(inp.cb){   // 児童手当(0〜17歳の18年間。第3子以降は月3万円、それ以外は3歳未満月1.5万円・以降月1万円)
+      for(const k of eduSched){ const ca=k.age0+y; if(ca>=0 && ca<=17){ const older=eduSched.filter(o=>o.age0>k.age0 && (o.age0+y)<=21).length; income += (older>=2)? 36 : (ca<3? 18: 12); } }
+    }
 
     // 企業型DCは会社側が手取りとは別枠で積み立てる想定のため現金からは差し引かない。
     // iDeCoは加入者本人の手出し拠出のため、積立NISAと同様に現金から差し引く。
@@ -526,6 +543,7 @@ function simulate(inp, fullRetire, endAge=90){
     if(spot.applCyc && y%spot.applCyc===0 && y>0) spotCost+=spot.appl;
     spotCost += spot.travel;
     const loanIdx = hAge-loan.age;
+    if(loanIdx<0 && loan.price>0) spotCost += (loan.rent||0);   // 購入前の家賃
     if(loanIdx>=0 && loan.price>0){
       spotCost += spot.tax;
       if(spot.houseType==='mansion'){ spotCost += spot.mgmt*12; }
@@ -536,11 +554,13 @@ function simulate(inp, fullRetire, endAge=90){
     for(const k of eduSched){ const ca=k.age0+y; if(k.curve[ca]!==undefined) edu+=k.curve[ca]; }
 
     let loanPay=0, bal=0;
+    if(loanIdx===0 && loan.price>0){ const own=Math.max(loan.down-(loan.gift||0),0); downShortfall=Math.max(own-Math.max(cash,0)-seed,0); cash-=own; }
     if(loanIdx>=0 && loanIdx<loan.years){ loanPay=ann[loanIdx]; bal=end[loanIdx]; }
 
     const totalDelta = income+extra-livingCost-spotCost-edu-loanPay; // 企業型DCは手取りと別枠のため純資産の増減には含めない
     cash += totalDelta - nisaContrib - idecoContrib;
-    rows.push({hAge, liquid: cash+nisa, dc: dcH+dcW, net: totalDelta, loanBal: bal});
+    if(cash<0 && seed>0){ const t=Math.min(seed,-cash); seed-=t; cash+=t; }
+    rows.push({hAge, liquid: cash+nisa+seed, dc: dcH+dcW, net: totalDelta, loanBal: bal});
   }
   return {rows, downShortfall};
 }
